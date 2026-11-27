@@ -171,3 +171,21 @@ def test_missing_anchor_report_has_no_pages(tmp_path):
     html = path.read_text(encoding="utf-8")
     assert "No anchor was found on any page" in html
     assert list(tmp_path.glob("page-*.png")) == []
+
+
+@pytest.mark.parametrize(
+    ("heading", "body", "max_gap", "message"),
+    [
+        ("Projects", "Kestrel Replay", 10, "gap of 13.1 pt on page 2 is more than the 10 pt allowed"),
+        ("Education", "Kestrel Replay", 1000, "body is not below the heading on page 2"),
+    ],
+)
+def test_same_page_failure_gets_a_single_excerpt(tmp_path, heading, body, max_gap, message):
+    path, result = write(FIXED, one_rule(heading, body, max_gap_pt=max_gap, rule_id="r"), tmp_path)
+    assert result.exit_code == 1
+    html = path.read_text(encoding="utf-8")
+    excerpt = html[html.index('id="excerpt-r"') : html.index("</figure>")]
+    assert message in excerpt
+    assert excerpt.count("<img") == 1
+    assert 'alt="The part of page 2, with the r anchors outlined"' in excerpt
+    assert 'class="break"' not in excerpt

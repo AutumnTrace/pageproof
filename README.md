@@ -82,7 +82,7 @@ it takes precedence over 1: if one rule fails and another could not be
 evaluated, the exit code is 2, because the run did not check everything it
 was asked to.
 
-The five fixtures were printed by Chromium from one HTML file,
+The broken, fixed and Letter PDFs were printed by Chromium from one HTML file,
 [`fixtures/src/resume.html`](fixtures/src/resume.html), a résumé of an invented
 person. The only difference between the broken and the fixed A4 PDF is
 [`fixtures/src/print-fix.css`](fixtures/src/print-fix.css):
@@ -120,7 +120,7 @@ that made the PDF, and it is why the installed checker needs no browser.
 
 ## How it is verified
 
-`uv run pytest` runs 96 tests in about 5 seconds. The acceptance cases from the
+`uv run pytest` runs 98 tests in about 5 seconds. The acceptance cases from the
 design are each a named test:
 
 | Case | Test |
@@ -157,7 +157,8 @@ stays the same.
 - Single-column layouts. "Below" means a lower position on the page.
 - Any paper size. Crop boxes are honoured, and characters whose centre is
   outside the crop box are ignored, as a viewer would hide them.
-- Python 3.11 to 3.14. Tested on Windows 11; Linux and macOS run in CI.
+- Python 3.11 to 3.14. Tested on Windows 11; Linux and macOS are in the CI
+  matrix.
 
 ### Limitations
 
@@ -220,14 +221,29 @@ Chromium or Playwright.
 
 ## Tested toolchain
 
-Checked on 2026-11-27 from a fresh `git clone` of this repository:
+Checked on 2026-11-27 from a fresh `git clone` of this repository on
+Windows 11 Pro 10.0.26200 (AMD Ryzen 7 9800X3D), with uv 0.13.5. Locked
+versions: pypdfium2 5.15.2 (PDFium 159.0.8149.0), Pillow 13.0.0, PyYAML 6.0.4,
+pytest 9.2.0, ruff 0.17.6.
 
-<!-- tested-toolchain -->
-- Windows 11 Pro 10.0.26200, AMD Ryzen 7 9800X3D
-- uv 0.13.5, CPython 3.12.15
-- pypdfium2 5.15.2 (PDFium 159.0.8149.0), Pillow 13.0.0, PyYAML 6.0.4, pytest 9.2.0, ruff 0.17.6
-- Fixtures: Playwright 1.65.2 for Python with Chrome for Testing 159.0.8154.6
-<!-- /tested-toolchain -->
+| Command | Result |
+| --- | --- |
+| `uv sync --locked` | Installs the dev group only; Playwright is not installed. |
+| `uv run --locked ruff check .` and `ruff format --check .` | Clean. |
+| `uv run --locked pytest` (CPython 3.12.15) | 98 passed in 4.1 s. |
+| The same on CPython 3.11.17 and 3.14.9 | 98 passed on each. |
+| Lowest allowed versions (pypdfium2 5.15.0, Pillow 11.0.0, PyYAML 6.0.2) on 3.11.17 | 98 passed. |
+| `uv run pageproof check examples/resume-broken-a4.pdf --rules examples/rules.yml` | `projects` fails, exit 1, report written. |
+| The same with `examples/resume-fixed-a4.pdf` | 5 passed, exit 0. |
+| `uv run python tools/build_release.py --tag v0.1.0` | Wheel installed into a clean virtual environment; broken exits 1, fixed exits 0; 7 assets with SHA256SUMS. |
+| `uv run --group browser python tools/build_fixtures.py` (Playwright 1.65.2, Chrome for Testing 159.0.8154.6) | All six fixtures rebuilt; 98 passed against the rebuilt files. |
+
+The report's links were also clicked in Chromium once: the excerpt's heading
+jumps to the body line on page 2, and the body line jumps back. That check is
+not part of the test suite.
+
+Not verified yet: the GitHub Actions workflows, which have not run, and Linux
+and macOS, which only the CI matrix covers.
 
 ## Files
 
