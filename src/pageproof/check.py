@@ -17,7 +17,7 @@ not be evaluated. 2 wins over 1.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 from .pdf import Document, Match
 from .rules import Rule, RuleSet
@@ -33,7 +33,7 @@ OVERLAP_TOLERANCE_PT = 2.0
 ANGLE_TOLERANCE = 0.01
 
 
-class Status(str, Enum):
+class Status(StrEnum):
     PASS = "pass"
     FAIL = "fail"
     MISSING = "missing"
