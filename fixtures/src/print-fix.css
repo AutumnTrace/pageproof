@@ -1,0 +1,13 @@
+/* The print fix. Loaded after resume.css for the "fixed" export.
+   A heading may not be the last thing on a page, and a job or project title
+   stays with the line under it. */
+
+h2,
+h3 {
+  break-after: avoid-page;
+}
+
+.meta,
+li {
+  break-inside: avoid-page;
+}

@@ -1,0 +1,116 @@
+<!doctype html>
+<!--
+  Synthetic résumé used as a pageproof test fixture.
+  Avery Lindqvist and every employer, project and school below are invented.
+  The text is written for this repository and is released under the MIT licence with it.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Avery Lindqvist - Résumé</title>
+  <link rel="stylesheet" href="resume.css">
+</head>
+<body>
+  <header>
+    <h1>Avery Lindqvist</h1>
+    <p class="role">Data Platform Engineer</p>
+    <p class="contact">Tallinn, Estonia · avery.lindqvist@example.com · +372 5550 0142</p>
+  </header>
+
+  <section id="summary">
+    <h2>Summary</h2>
+    <p>Data platform engineer with nine years of work on event pipelines, warehouse modelling
+      and the operational tooling around them. Comfortable owning a system from the first schema
+      to the on-call rotation, and happiest when a migration finishes without anyone noticing.
+      Recent work covers event contracts, backfill tooling and cost visibility.</p>
+  </section>
+
+  <section id="experience">
+    <h2>Experience</h2>
+
+    <h3>Staff Data Engineer, Harbor &amp; Pine Logistics</h3>
+    <p class="meta">March 2022 - present · Tallinn</p>
+    <ul>
+      <li>Led the move of 140 nightly batch jobs to an event-driven pipeline, cutting the median
+        delay between a warehouse scan and the customer dashboard from six hours to four minutes.</li>
+      <li>Designed the contract-testing process that every producing team now runs before changing
+        an event schema; schema-related incidents fell from eleven in 2022 to two in 2024.</li>
+      <li>Introduced partition-level backfills, so a bad day of data is replayed in twenty minutes
+        instead of rebuilding a full table over a weekend.</li>
+      <li>Mentored four engineers through their first on-call rotations and wrote the runbooks the
+        team still uses for late-arriving data and duplicate deliveries.</li>
+      <li>Set up per-pipeline cost reporting, so each producing team sees what its events cost to
+        store and transform every month.</li>
+    </ul>
+
+    <h3>Senior Data Engineer, Quillfeather Analytics</h3>
+    <p class="meta">June 2018 - February 2022 · Riga</p>
+    <ul>
+      <li>Built the ingestion service for retail point-of-sale exports from 300 stores, with
+        per-store quarantine so one malformed file no longer blocked the whole region.</li>
+      <li>Replaced a hand-maintained reporting database with a modelled warehouse layer and
+        documented lineage for every metric shown to clients.</li>
+      <li>Cut the monthly compute bill by a third by moving cold partitions to cheaper storage and
+        rewriting the three most expensive joins.</li>
+      <li>Ran the quarterly data-quality review with account managers and turned recurring
+        complaints into automated checks.</li>
+      <li>Moved client exports from emailed spreadsheets to a signed download service with an
+        audit trail.</li>
+    </ul>
+
+    <h3>Data Engineer, Saltmarsh Transit Authority</h3>
+    <p class="meta">August 2015 - May 2018 · Tartu</p>
+    <ul>
+      <li>Maintained the fare-collection data feed and the daily ridership reports used for
+        timetable planning across eighteen bus routes.</li>
+      <li>Rewrote the depot reconciliation scripts as tested, scheduled jobs and removed a manual
+        spreadsheet step that took two people a morning every week.</li>
+      <li>Published the first open dataset of stop-level boardings, with a data dictionary and
+        a changelog for every revision.</li>
+      <li>Added row-count and freshness alerts to the morning reports, so planners learned about a
+        missing depot file before the timetable meeting rather than during it.</li>
+    </ul>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+
+    <h3>Kestrel Replay</h3>
+    <p class="meta">Open-source tool, 2023 - present</p>
+    <ul>
+      <li>Command-line tool that replays a captured change-data stream against a staging
+        database at a chosen speed, used to rehearse migrations before cut-over.</li>
+      <li>Ships deterministic fixtures so a failing replay can be reproduced on any laptop.</li>
+    </ul>
+
+    <h3>Route Atlas</h3>
+    <p class="meta">Side project, 2020 - 2021</p>
+    <ul>
+      <li>Static site that maps the open boardings data onto the city's route network, rebuilt
+        every night from the published files.</li>
+    </ul>
+  </section>
+
+  <section id="education">
+    <h2>Education</h2>
+    <h3>MSc Computer Science, Northgate Technical University</h3>
+    <p class="meta">2013 - 2015 · Thesis on incremental view maintenance for append-only logs</p>
+    <h3>BSc Applied Mathematics, Northgate Technical University</h3>
+    <p class="meta">2010 - 2013</p>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <dl class="skills">
+      <dt>Languages</dt>
+      <dd>Python, SQL, Go, a little Scala</dd>
+      <dt>Data</dt>
+      <dd>PostgreSQL, columnar warehouses, Kafka-style event logs, dbt-style modelling</dd>
+      <dt>Operations</dt>
+      <dd>Scheduling and backfills, data contracts, incident review, cost reporting</dd>
+      <dt>Spoken</dt>
+      <dd>English, Estonian, Swedish</dd>
+    </dl>
+  </section>
+</body>
+</html>

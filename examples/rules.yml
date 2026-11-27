@@ -1,0 +1,20 @@
+# Rules for the bundled résumé: every section heading shares a page with the
+# first line of its section and sits directly above it.
+version: 1
+max_gap_pt: 24 # PDF points between the heading's bottom and the body's top
+rules:
+  - id: summary
+    heading: Summary
+    body: Data platform engineer with nine years
+  - id: experience
+    heading: Experience
+    body: Staff Data Engineer, Harbor & Pine Logistics
+  - id: projects
+    heading: Projects
+    body: Kestrel Replay
+  - id: education
+    heading: Education
+    body: MSc Computer Science
+  - id: skills
+    heading: Skills
+    body: Languages
