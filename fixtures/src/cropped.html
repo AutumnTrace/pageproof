@@ -1,9 +1,14 @@
 <!doctype html>
 <!--
   Geometry fixture for the cropped-page test. Printed on A4 with no page margin,
-  so every CSS millimetre below is a millimetre from the page's top-left corner.
-  tools/build_fixtures.py then sets a crop box of 25 mm left, 30 mm top,
-  15 mm right and 20 mm bottom, which moves the visible origin.
+  so CSS pixels are measured from the page's top-left corner, and 1 CSS px is
+  0.75 PDF pt. Every edge below is a whole CSS pixel, because Chromium snaps
+  box edges to whole pixels when it prints; fractional positions would move.
+
+  The magenta box spans 152-452 px across and 228-280 px down, which is
+  114-339 pt across and 171-210 pt down from the top-left corner.
+  tools/build_fixtures.py then sets a crop box that trims 72 pt on the left,
+  90 pt at the top, 36 pt on the right and 54 pt at the bottom.
 -->
 <html lang="en">
 <head>
@@ -24,21 +29,20 @@
     html { font-family: "Lato", sans-serif; font-variant-ligatures: none; }
     body { margin: 0; }
     .abs { position: absolute; margin: 0; box-sizing: border-box; }
-    /* The known rectangle: 40-120 mm across, 60-74 mm down the page. */
     #box {
-      left: 40mm;
-      top: 60mm;
-      width: 80mm;
-      height: 14mm;
+      left: 152px;
+      top: 228px;
+      width: 300px;
+      height: 52px;
       background: #ff00ff;
       color: #ffffff;
       font-weight: 700;
       font-size: 16pt;
-      line-height: 14mm;
-      padding-left: 6mm;
+      line-height: 52px;
+      padding-left: 24px;
     }
-    #body { left: 40mm; top: 78mm; font-size: 10pt; color: #1d232b; }
-    #outside { left: 5mm; top: 5mm; font-size: 10pt; color: #1d232b; }
+    #body { left: 152px; top: 296px; font-size: 10pt; color: #1d232b; }
+    #outside { left: 16px; top: 16px; font-size: 10pt; color: #1d232b; }
   </style>
 </head>
 <body>

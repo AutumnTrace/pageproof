@@ -53,7 +53,7 @@ def test_pixel_rect_rounding_covers_fractional_edges():
         ((595.92, 842.88), "A4"),
         ((612, 792), "Letter"),
         ((842.0, 595.0), "A4 landscape"),
-        ((482.5, 701.1), "custom size"),
+        ((487.9, 698.9), "custom size"),
     ],
 )
 def test_paper_name(size, name):

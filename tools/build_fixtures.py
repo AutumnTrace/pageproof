@@ -27,7 +27,6 @@ SRC = ROOT / "fixtures" / "src"
 EXAMPLES = ROOT / "examples"
 TEST_FIXTURES = ROOT / "tests" / "fixtures"
 
-MM = 72 / 25.4  # PDF points per millimetre
 
 # An earlier draft left a second "Projects" heading above Education.
 DUPLICATE_HEADING_JS = """
@@ -49,8 +48,8 @@ class Variant:
     paper: str
     extra_css: list[str] = field(default_factory=list)
     script: str | None = None
-    # Crop box as millimetres trimmed from (left, top, right, bottom).
-    crop_mm: tuple[float, float, float, float] | None = None
+    # Crop box as PDF points trimmed from (left, top, right, bottom).
+    crop_pt: tuple[float, float, float, float] | None = None
 
 
 VARIANTS = [
@@ -63,7 +62,7 @@ VARIANTS = [
         "A4",
         script=DUPLICATE_HEADING_JS,
     ),
-    Variant(TEST_FIXTURES / "cropped-a4.pdf", "cropped.html", "A4", crop_mm=(25, 30, 15, 20)),
+    Variant(TEST_FIXTURES / "cropped-a4.pdf", "cropped.html", "A4", crop_pt=(72, 90, 36, 54)),
 ]
 
 
@@ -85,15 +84,15 @@ def print_variants(variants: list[Variant]) -> None:
                 v.out.parent.mkdir(parents=True, exist_ok=True)
                 page.pdf(path=str(v.out), format=v.paper, print_background=True)
                 page.close()
-                if v.crop_mm:
-                    apply_crop(v.out, v.crop_mm)
+                if v.crop_pt:
+                    apply_crop(v.out, v.crop_pt)
                 print(f"wrote {v.out.relative_to(ROOT)}")
         finally:
             browser.close()
 
 
-def apply_crop(path: Path, trim_mm: tuple[float, float, float, float]) -> None:
-    left, top, right, bottom = (t * MM for t in trim_mm)
+def apply_crop(path: Path, trim_pt: tuple[float, float, float, float]) -> None:
+    left, top, right, bottom = trim_pt
     pdf = pdfium.PdfDocument(path)
     try:
         page = pdf[0]
@@ -141,10 +140,21 @@ def main() -> int:
         action="store_true",
         help="print the summary of the committed PDFs without rebuilding",
     )
+    parser.add_argument(
+        "--only",
+        action="append",
+        metavar="NAME",
+        help="rebuild only this fixture, by file name without .pdf (repeatable), e.g. cropped-a4",
+    )
     args = parser.parse_args()
     if not args.summary_only:
-        print_variants(VARIANTS)
-        make_scanned(EXAMPLES / "resume-broken-a4.pdf", TEST_FIXTURES / "scanned-a4.pdf")
+        variants = [v for v in VARIANTS if not args.only or v.out.stem in args.only]
+        if args.only and not variants and "scanned-a4" not in args.only:
+            parser.error(f"no fixture named {', '.join(args.only)}")
+        if variants:
+            print_variants(variants)
+        if not args.only or "scanned-a4" in args.only:
+            make_scanned(EXAMPLES / "resume-broken-a4.pdf", TEST_FIXTURES / "scanned-a4.pdf")
     summarise()
     return 0
 

@@ -72,7 +72,8 @@ def test_cropped_fixture_passes(capsys, tmp_path):
     )
     code, out, _ = check(capsys, CROPPED, "--rules", rules, "--no-report")
     assert code == 0
-    assert "custom size, 482.5 x 701.1 pt" in out
+    assert "custom size, 487.9 x 698.9 pt" in out
+    assert "(1 rule)" in out
 
 
 @pytest.mark.parametrize(

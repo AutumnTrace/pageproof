@@ -1,13 +1,19 @@
 """Highlight placement on a page whose crop box does not start at (0, 0).
 
-tests/fixtures/cropped-a4.pdf is an A4 page with a magenta box printed at
-40-120 mm across and 60-74 mm down, holding the word "Certifications" in white.
-Its crop box trims 25 mm left, 30 mm top, 15 mm right and 20 mm bottom, so in
-the rendered image the box must appear 15-95 mm across and 30-44 mm down.
-At the default 144 dpi that is the pixel rectangle below.
+tests/fixtures/cropped-a4.pdf is an A4 page (595.92 x 842.88 pt as Chromium
+prints it) with a magenta box holding the word "Certifications" in white. The
+box spans 114-339 pt across and 171-210 pt down from the page's top-left
+corner (fixtures/src/cropped.html). The crop box trims 72 pt on the left,
+90 pt at the top, 36 pt on the right and 54 pt at the bottom.
 
-Tolerance: 1.5 px. pdfium snaps antialiased fill edges to whole pixels, so an
-edge at 538.58 px can end at pixel 539; anything beyond 1.5 px is a real offset.
+So in the rendering the box must start 42 pt right and 81 pt down from the
+crop's corner, and end at 267 pt and 120 pt. At 144 dpi (2 px per pt) that is
+the pixel rectangle (84, 162)-(534, 240).
+
+Tolerance: 1 px. pdfium fills a rectangle outward to whole pixels, so a box
+whose right edge is exactly at x = 534 also paints column 534: the painted
+box measures (84, 162)-(535, 241). An error in the crop offset or the vertical
+flip moves the box by 144 px or more.
 """
 
 from __future__ import annotations
@@ -23,11 +29,12 @@ from pageproof.pdf import open_document
 
 from .conftest import CROPPED
 
-MM = 72 / 25.4
 SCALE = 2.0  # 144 dpi
-PX_PER_MM = MM * SCALE
-TOLERANCE_PX = 1.5
-KNOWN_BOX = PixelRect(15 * PX_PER_MM, 30 * PX_PER_MM, 95 * PX_PER_MM, 44 * PX_PER_MM)
+TOLERANCE_PX = 1.0
+PAGE_HEIGHT_PT = 842.88
+TRIM_PT = {"left": 72, "top": 90, "right": 36, "bottom": 54}
+BOX_PT = Rect(left=114, bottom=PAGE_HEIGHT_PT - 210, right=339, top=PAGE_HEIGHT_PT - 171)
+KNOWN_BOX = PixelRect(84, 162, 534, 240)
 
 
 def mask_bbox(image: Image.Image, keep) -> tuple[int, int, int, int]:
@@ -62,11 +69,29 @@ def doc():
 
 def test_visible_area_is_the_crop_box(doc):
     page = doc.pages[0]
-    assert page.media.left == 0 and page.media.bottom == 0
-    assert page.visible.left == pytest.approx(25 * MM, abs=0.01)
-    assert page.visible.bottom == pytest.approx(20 * MM, abs=0.01)
-    assert page.media.right - page.visible.right == pytest.approx(15 * MM, abs=0.01)
-    assert page.media.top - page.visible.top == pytest.approx(30 * MM, abs=0.01)
+    assert (page.media.left, page.media.bottom) == (0, 0)
+    assert page.media.top == pytest.approx(PAGE_HEIGHT_PT, abs=0.01)
+    assert page.visible.left == pytest.approx(TRIM_PT["left"], abs=0.01)
+    assert page.visible.bottom == pytest.approx(TRIM_PT["bottom"], abs=0.01)
+    assert page.media.right - page.visible.right == pytest.approx(TRIM_PT["right"], abs=0.01)
+    assert page.media.top - page.visible.top == pytest.approx(TRIM_PT["top"], abs=0.01)
+
+
+def test_magenta_box_is_where_the_html_put_it(doc):
+    """The known rectangle in PDF space, read from the fill path, not from text."""
+    page = doc._pdf[0]
+    try:
+        paths = []
+        for i in range(pdfium_c.FPDFPage_CountObjects(page.raw)):
+            obj = pdfium_c.FPDFPage_GetObject(page.raw, i)
+            if pdfium_c.FPDFPageObj_GetType(obj) == pdfium_c.FPDF_PAGEOBJ_PATH:
+                edges = [ctypes.c_float() for _ in range(4)]
+                assert pdfium_c.FPDFPageObj_GetBounds(obj, *edges)
+                paths.append(Rect(*(e.value for e in edges)))
+    finally:
+        page.close()
+    [box] = paths
+    assert box.as_list() == pytest.approx(BOX_PT.as_list(), abs=0.01)
 
 
 def test_rendered_image_has_the_transform_size(doc):
@@ -75,14 +100,12 @@ def test_rendered_image_has_the_transform_size(doc):
 
 
 def test_known_rectangle_lands_where_the_transform_says(doc):
-    image = doc.render(1, SCALE)
-    assert_close(magenta(image), KNOWN_BOX)
+    mapped = doc.transform(1, SCALE).rect(BOX_PT)
+    assert_close((mapped.x0, mapped.y0, mapped.x1, mapped.y1), KNOWN_BOX, tol=0.02)
 
-    # The same rectangle from its page-space coordinates through PageTransform.
-    page_top = doc.pages[0].media.top
-    box_pt = Rect(40 * MM, page_top - 74 * MM, 120 * MM, page_top - 60 * MM)
-    mapped = doc.transform(1, SCALE).rect(box_pt)
-    assert_close((mapped.x0, mapped.y0, mapped.x1, mapped.y1), KNOWN_BOX, tol=0.05)
+    painted = magenta(doc.render(1, SCALE))
+    assert_close(painted, KNOWN_BOX)
+    assert painted == (84, 162, 535, 241)
 
 
 def test_heading_highlight_sits_inside_the_known_rectangle(doc):
@@ -92,6 +115,8 @@ def test_heading_highlight_sits_inside_the_known_rectangle(doc):
     outer = KNOWN_BOX.expanded(TOLERANCE_PX)
     assert outer.x0 <= highlight.x0 < highlight.x1 <= outer.x1
     assert outer.y0 <= highlight.y0 < highlight.y1 <= outer.y1
+    # 24 CSS px of padding = 18 pt = 36 px from the box's left edge.
+    assert highlight.x0 == pytest.approx(KNOWN_BOX.x0 + 36, abs=TOLERANCE_PX)
 
     # Every white glyph pixel of the word is covered by the highlight.
     ink = white_ink_inside(doc.render(1, SCALE), KNOWN_BOX)
@@ -102,9 +127,10 @@ def test_heading_highlight_sits_inside_the_known_rectangle(doc):
 
 def test_ignoring_the_crop_offset_would_miss_by_a_wide_margin(doc):
     [match] = doc.find("Certifications")
+    right = doc.transform(1, SCALE).rect(match.rect)
     naive = PageTransform(doc.pages[0].media, SCALE).rect(match.rect)
-    assert naive.x0 - KNOWN_BOX.x0 > 100  # 25 mm at 144 dpi is 141.7 px
-    assert naive.y0 - KNOWN_BOX.y0 > 100  # 30 mm is 170.1 px
+    assert naive.x0 - right.x0 == pytest.approx(TRIM_PT["left"] * SCALE)  # 144 px
+    assert naive.y0 - right.y0 == pytest.approx(TRIM_PT["top"] * SCALE)  # 180 px
 
 
 def test_transform_agrees_with_pdfium_page_to_device(doc):
@@ -125,6 +151,5 @@ def test_transform_agrees_with_pdfium_page_to_device(doc):
 
 
 def test_text_outside_the_crop_box_is_not_searchable(doc):
-    assert "Cut by the crop box" not in doc.pages[0].text
     assert doc.find("Cut by the crop box") == []
     assert doc.pages[0].text == "Certifications\nCloud data engineering, professional level, 2024"
