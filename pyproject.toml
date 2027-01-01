@@ -33,7 +33,7 @@ Issues = "https://github.com/AutumnTrace/pageproof/issues"
 [dependency-groups]
 dev = [
     "pytest>=9.2,<10",
-    "ruff>=0.17,<0.18",
+    "ruff>=0.17.8,<0.18",
 ]
 # Only needed to regenerate the fixture PDFs and the README screenshot.
 browser = [
