@@ -37,7 +37,7 @@ dev = [
 ]
 # Only needed to regenerate the fixture PDFs and the README screenshot.
 browser = [
-    "playwright==1.65.2",
+    "playwright==1.66.1",
 ]
 
 [build-system]
