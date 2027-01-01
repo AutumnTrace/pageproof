@@ -20,7 +20,7 @@ classifiers = [
 dependencies = [
     "pypdfium2>=5.15,<6",
     "pillow>=11,<14",
-    "pyyaml>=6.0.2,<7",
+    "pyyaml>=6.0.5,<7",
 ]
 
 [project.scripts]
