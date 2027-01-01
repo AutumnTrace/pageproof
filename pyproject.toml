@@ -18,7 +18,7 @@ classifiers = [
     "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = [
-    "pypdfium2>=5.15,<6",
+    "pypdfium2>=5.16.1,<6",
     "pillow>=11,<14",
     "pyyaml>=6.0.2,<7",
 ]
